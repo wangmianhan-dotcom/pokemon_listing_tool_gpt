@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon TCG · eBay Listing Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #F9F8F6;
+  --surface:   #FFFFFF;
+  --border:    #E4E2DD;
+  --border-dk: #C8C4BC;
+  --text:      #1C1B19;
+  --muted:     #8A8780;
+  --accent:    #1A1A2E;
+  --accent-lt: #2E2E4A;
+  --green:     #2D6A4F;
+  --green-lt:  #F0F7F4;
+  --red:       #C0392B;
+  --yellow:    #FFFBE6;
+  --tag-bg:    #F0EFE9;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── Layout ── */
+.shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ── Header ── */
+header {
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wordmark h1 {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  color: var(--accent);
+}
+.wordmark p {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 300;
+  letter-spacing: 0.3px;
+}
+.api-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.api-row label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.api-row input {
+  width: 240px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-dk);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+}
+.api-row input:focus { border-color: var(--accent); }
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--border-dk);
+  flex-shrink: 0;
+  transition: background .3s, box-shadow .3s;
+}
+.dot.ok { background: var(--green); box-shadow: 0 0 0 3px rgba(45,106,79,.15); }
+
+/* ── Upload section ── */
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.drop-zone {
+  position: relative;
+  border: 1.5px dashed var(--border-dk);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  overflow: hidden;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.drop-zone input[type=file] {
+  position: absolute; inset: 0;
+  opacity: 0; cursor: pointer;
+  width: 100%; height: 100%;
+}
+.drop-zone:hover { border-color: var(--accent); background: #FAFAF8; }
+.drop-zone.filled { border-style: solid; border-color: var(--accent); }
+.drop-zone.drag { border-color: var(--accent); background: #F5F4F0; }
+
+.drop-icon {
+  font-size: 28px;
+  opacity: .4;
+  transition: opacity .2s;
+}
+.drop-zone:hover .drop-icon { opacity: .7; }
+.drop-zone.filled .drop-icon { display: none; }
+
+.drop-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.drop-hint {
+  font-size: 11px;
+  color: var(--border-dk);
+}
+.drop-zone.filled .drop-hint { display: none; }
+
+.preview {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 6px;
+  display: none;
+}
+.preview.show { display: block; }
+
+/* ── Generate button ── */
+.btn-generate {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.2px;
+  transition: background .15s, transform .1s;
+  margin-bottom: 28px;
+  position: relative;
+}
+.btn-generate:hover:not(:disabled) { background: var(--accent-lt); }
+.btn-generate:active:not(:disabled) { transform: scale(.995); }
+.btn-generate:disabled { opacity: .4; cursor: not-allowed; }
+.btn-generate .lbl-idle { display: inline; }
+.btn-generate .lbl-busy { display: none; }
+.btn-generate.busy .lbl-idle { display: none; }
+.btn-generate.busy .lbl-busy { display: inline; }
+
+/* ── Error ── */
+.error-box {
+  display: none;
+  padding: 12px 16px;
+  background: #FDF2F1;
+  border: 1px solid #EBCFCC;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--red);
+  margin-bottom: 20px;
+}
+.error-box.show { display: block; }
+
+/* ── Result ── */
+.result-wrap {
+  display: none;
+  animation: fadeUp .35s ease;
+}
+.result-wrap.show { display: block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(12px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* ── Result header ── */
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--accent);
+  border-radius: 10px 10px 0 0;
+  color: #fff;
+}
+.result-card-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+}
+.result-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 3px 10px;
+  background: rgba(255,255,255,.15);
+  border-radius: 20px;
+  letter-spacing: .5px;
+}
+
+/* ── Field groups ── */
+.result-body {
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.field-group {
+  border-bottom: 1px solid var(--border);
+}
+.field-group:last-child { border-bottom: none; }
+
+.group-title {
+  padding: 10px 20px;
+  background: #F4F3EF;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0;
+}
+
+.field-item {
+  padding: 12px 20px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.field-item:last-child { border-right: none; }
+.field-item.full { grid-column: 1 / -1; border-right: none; }
+
+.field-key {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.col-tag {
+  background: var(--tag-bg);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 8px;
+  color: var(--accent);
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.field-val {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.55;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+.field-val.mono {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+}
+.field-val.highlight {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* title char counter */
+.char-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.char-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--green-lt);
+  color: var(--green);
+}
+.char-count.over {
+  background: #FDF2F1;
+  color: var(--red);
+}
+
+/* copy button */
+.copy-btn {
+  position: absolute;
+  top: 10px; right: 14px;
+  padding: 3px 9px;
+  background: var(--tag-bg);
+  border: 1px solid var(--border-dk);
+  border-radius: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  cursor: pointer;
+  letter-spacing: .3px;
+  transition: all .15s;
+  opacity: 0;
+}
+.field-item:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.copy-btn.copied { background: var(--green); color: #fff; border-color: var(--green); opacity: 1; }
+
+/* ── Actions ── */
+.actions {
+  display: flex;
+  gap: 10px;
+}
+.btn-reset {
+  flex: 1;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid var(--border-dk);
+  border-radius: 7px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Responsive ── */
+@media (max-width: 580px) {
+  header { flex-direction: column; align-items: flex-start; }
+  .api-row input { width: 100%; }
+  .upload-grid { grid-template-columns: 1fr; }
+  .field-grid { grid-template-columns: 1fr; }
+}
+
+.btn-copy-row {
+  flex: 2;
+  padding: 11px 16px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+  letter-spacing: 0.2px;
+}
+.btn-copy-row:hover { background: var(--accent-lt); }
+.btn-copy-row.success {
+  background: var(--green);
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header>
+    <div class="wordmark">
+      <h1>Pokémon TCG · eBay Listing Generator</h1>
+      <p>Upload front &amp; back photos · AI generates your complete eBay listing · Paste directly into Excel</p>
+    </div>
+    <div class="api-row">
+      <label>OpenAI API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-…" oninput="onApiInput()">
+      <div class="dot" id="apiDot"></div>
+    </div>
+  </header>
+
+  <!-- Upload -->
+  <div class="section-label">Card Photos</div>
+  <div class="upload-grid">
+    <div class="drop-zone" id="zFront"
+         ondragover="onDrag(event,'zFront')"
+         ondragleave="onDragLeave('zFront')"
+         ondrop="onDrop(event,'front')">
+      <input type="file" accept="image/*" onchange="onFile(event,'front')">
+      <div class="drop-icon">🃏</div>
+      <div class="drop-label">Front</div>
+      <div class="drop-hint">click or drag</div>
+      <img class="preview" id="prevFront">
+    </div>
+    <div class="drop-zone" id="zBack"
+         ondragover="onDrag(event,'zBack')"
+         ondragleave="onDragLeave('zBack')"
+         ondrop="onDrop(event,'back')">
+      <input type="file" accept="image/*" onchange="onFile(event,'back')">
+      <div class="drop-icon">🃏</div>
+      <div class="drop-label">Back</div>
+      <div class="drop-hint">click or drag</div>
+      <img class="preview" id="prevBack">
+    </div>
+  </div>
+
+  <button class="btn-generate" id="btnGen" onclick="generate()" disabled>
+    <span class="lbl-idle">Generate eBay Listing</span>
+    <span class="lbl-busy">Analysing card…</span>
+  </button>
+
+  <div class="error-box" id="errBox"></div>
+
+  <!-- Result -->
+  <div class="result-wrap" id="resultWrap">
+
+    <div class="result-header">
+      <span class="result-card-name" id="rName">—</span>
+      <span class="result-badge" id="rBadge">—</span>
+    </div>
+
+    <div class="result-body">
+
+      <!-- CARD DETAILS -->
+      <div class="field-group">
+        <div class="group-title">Card Details</div>
+        <div class="field-grid">
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">A</span> Card Name</div>
+            <div class="field-val" id="fCardName">—</div>
+            <button class="copy-btn" onclick="cp('fCardName',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">B</span> Set Code</div>
+            <div class="field-val mono" id="fSetCode">—</div>
+            <button class="copy-btn" onclick="cp('fSetCode',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">C</span> Card No.</div>
+            <div class="field-val mono" id="fCardNo">—</div>
+            <button class="copy-btn" onclick="cp('fCardNo',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">D</span> Language</div>
+            <div class="field-val" id="fLanguage">—</div>
+            <button class="copy-btn" onclick="cp('fLanguage',this)">copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TITLE -->
+      <div class="field-group">
+        <div class="group-title">Title</div>
+        <div class="field-item full">
+          <div class="char-row">
+            <div class="field-key"><span class="col-tag">E</span> eBay Title</div>
+            <span class="char-count" id="charCount">0 / 80</span>
+          </div>
+          <div class="field-val mono highlight" id="fTitle">—</div>
+          <button class="copy-btn" onclick="cp('fTitle',this)">copy</button>
+        </div>
+      </div>
+
+      <!-- CONDITION -->
+      <div class="field-group">
+        <div class="group-title">Condition</div>
+        <div class="field-grid">
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">F</span> Condition Type</div>
+            <div class="field-val" id="fCondType">—</div>
+            <button class="copy-btn" onclick="cp('fCondType',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">G</span> Professional Grader</div>
+            <div class="field-val" id="fGrader">—</div>
+            <button class="copy-btn" onclick="cp('fGrader',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">H</span> Grade</div>
+            <div class="field-val mono highlight" id="fGrade">—</div>
+            <button class="copy-btn" onclick="cp('fGrade',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">I</span> Certification Number</div>
+            <div class="field-val mono" id="fCert">—</div>
+            <button class="copy-btn" onclick="cp('fCert',this)">copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ITEM SPECIFICS -->
+      <div class="field-group">
+        <div class="group-title">Item Specifics</div>
+        <div class="field-grid">
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">J</span> IS: Game</div>
+            <div class="field-val" id="fGame">—</div>
+            <button class="copy-btn" onclick="cp('fGame',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">K</span> IS: Card Type</div>
+            <div class="field-val" id="fCardType">—</div>
+            <button class="copy-btn" onclick="cp('fCardType',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">L</span> IS: Set</div>
+            <div class="field-val" id="fISSet">—</div>
+            <button class="copy-btn" onclick="cp('fISSet',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">M</span> IS: Card Name</div>
+            <div class="field-val" id="fISName">—</div>
+            <button class="copy-btn" onclick="cp('fISName',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">N</span> IS: Rarity</div>
+            <div class="field-val" id="fRarity">—</div>
+            <button class="copy-btn" onclick="cp('fRarity',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">O</span> IS: Year Manufactured</div>
+            <div class="field-val mono" id="fYear">—</div>
+            <button class="copy-btn" onclick="cp('fYear',this)">copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESCRIPTION -->
+      <div class="field-group">
+        <div class="group-title">Description</div>
+        <div class="field-item full">
+          <div class="field-key"><span class="col-tag">P</span> Description (Headline + Body)</div>
+          <div class="field-val" id="fDesc">—</div>
+          <button class="copy-btn" onclick="cp('fDesc',this)">copy</button>
+        </div>
+      </div>
+
+      <!-- PRICING -->
+      <div class="field-group">
+        <div class="group-title">Pricing</div>
+        <div class="field-grid">
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">Q</span> Item Price (amount)</div>
+            <div class="field-val mono highlight" id="fPrice">—</div>
+            <button class="copy-btn" onclick="cp('fPrice',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">R</span> Currency</div>
+            <div class="field-val mono" id="fCurrency">—</div>
+            <button class="copy-btn" onclick="cp('fCurrency',this)">copy</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /result-body -->
+
+    <div class="actions">
+      <button class="btn-copy-row" id="btnCopyRow" onclick="copyFullRow()">
+        <span id="copyRowLabel">⎘ &nbsp; Copy Full Row into Excel</span>
+      </button>
+      <button class="btn-reset" onclick="reset()">↩ Scan another card</button>
+    </div>
+
+  </div><!-- /result-wrap -->
+
+</div><!-- /shell -->
+
+<script>
+// ── State ────────────────────────────────────────────────────────────
+let b64Front = null, b64Back = null;
+
+// ── API key ───────────────────────────────────────────────────────────
+function onApiInput() {
+  const k = document.getElementById('apiKey').value.trim();
+  document.getElementById('apiDot').className = 'dot' + (k.startsWith('sk-') ? ' ok' : '');
+  checkReady();
+}
+
+// ── File handling ─────────────────────────────────────────────────────
+function onFile(e, side) { loadImg(e.target.files[0], side); }
+
+function onDrag(e, id) {
+  e.preventDefault();
+  document.getElementById(id).classList.add('drag');
+}
+function onDragLeave(id) {
+  document.getElementById(id).classList.remove('drag');
+}
+function onDrop(e, side) {
+  e.preventDefault();
+  const id = side === 'front' ? 'zFront' : 'zBack';
+  document.getElementById(id).classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) loadImg(f, side);
+}
+
+function loadImg(file, side) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const b64 = ev.target.result.split(',')[1];
+    const prevId = side === 'front' ? 'prevFront' : 'prevBack';
+    const zoneId = side === 'front' ? 'zFront'    : 'zBack';
+    const prev   = document.getElementById(prevId);
+    prev.src = ev.target.result;
+    prev.classList.add('show');
+    document.getElementById(zoneId).classList.add('filled');
+    if (side === 'front') b64Front = b64;
+    else                  b64Back  = b64;
+    checkReady();
+  };
+  reader.readAsDataURL(file);
+}
+
+function checkReady() {
+  const key = document.getElementById('apiKey').value.trim();
+  document.getElementById('btnGen').disabled = !(b64Front && key.startsWith('sk-'));
+}
+
+// ── Generate ──────────────────────────────────────────────────────────
+async function generate() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const btn = document.getElementById('btnGen');
+  btn.classList.add('busy');
+  btn.disabled = true;
+  hideError();
+  document.getElementById('resultWrap').classList.remove('show');
+
+  try {
+    // Build OpenAI messages array
+    const oaiMessages = [{ role: 'system', content: PROMPT }];
+    const userParts = [];
+    userParts.push({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64Front}`, detail: 'high' }});
+    userParts.push({ type: 'text', text: 'This is the FRONT of the Pokémon card.' });
+    if (b64Back) {
+      userParts.push({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64Back}`, detail: 'high' }});
+      userParts.push({ type: 'text', text: 'This is the BACK of the Pokémon card.' });
+    }
+    oaiMessages.push({ role: 'user', content: userParts });
+
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        max_tokens: 1500,
+        messages: oaiMessages,
+        response_format: { type: 'json_object' }
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data  = await res.json();
+    const raw   = data.choices[0].message.content || '';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const d     = JSON.parse(clean);
+    renderResult(d);
+
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    btn.classList.remove('busy');
+    checkReady();
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function renderResult(d) {
+  document.getElementById('rName').textContent  = d.card_name || '—';
+  document.getElementById('rBadge').textContent =
+    d.grader && d.grade ? `${d.grader} ${d.grade}` : (d.rarity || '—');
+
+  set('fCardName', d.card_name);
+  set('fSetCode',  d.set_code);
+  set('fCardNo',   d.card_no);
+  set('fLanguage', d.language);
+  set('fTitle',    d.ebay_title);
+  set('fCondType', d.condition_type);
+  set('fGrader',   d.professional_grader);
+  set('fGrade',    d.grade);
+  set('fCert',     d.certification_number);
+  set('fGame',     d.is_game);
+  set('fCardType', d.is_card_type);
+  set('fISSet',    d.is_set);
+  set('fISName',   d.is_card_name);
+  set('fRarity',   d.is_rarity);
+  set('fYear',     d.is_year);
+  set('fDesc',     d.description);
+  set('fPrice',    d.item_price);
+  set('fCurrency', d.currency);
+
+  // char counter
+  const t   = d.ebay_title || '';
+  const cc  = document.getElementById('charCount');
+  cc.textContent = `${t.length} / 80`;
+  cc.className   = 'char-count' + (t.length > 80 ? ' over' : '');
+
+  document.getElementById('resultWrap').classList.add('show');
+  document.getElementById('resultWrap').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function set(id, val) {
+  document.getElementById(id).textContent = val || '—';
+}
+
+// ── Copy ──────────────────────────────────────────────────────────────
+function cp(fieldId, btn) {
+  const text = document.getElementById(fieldId).textContent;
+  if (!text || text === '—') return;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'copy';
+      btn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+// ── Reset ─────────────────────────────────────────────────────────────
+function reset() {
+  b64Front = b64Back = null;
+  ['zFront','zBack'].forEach(id => {
+    document.getElementById(id).classList.remove('filled','drag');
+  });
+  ['prevFront','prevBack'].forEach(id => {
+    const el = document.getElementById(id);
+    el.src = ''; el.classList.remove('show');
+  });
+  document.getElementById('resultWrap').classList.remove('show');
+  document.getElementById('btnGen').disabled = true;
+  hideError();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function showError(msg) {
+  const el = document.getElementById('errBox');
+  el.textContent = 'Error: ' + msg;
+  el.classList.add('show');
+}
+function hideError() {
+  document.getElementById('errBox').classList.remove('show');
+}
+
+// ── Prompt ────────────────────────────────────────────────────────────
+const PROMPT = `You are an expert Pokémon TCG grader and eBay listing specialist.
+
+Analyse the card image(s) and return ONLY a valid JSON object — no markdown, no explanation.
+
+FIELD RULES (follow exactly):
+
+card_name       — Official English card name printed on card. Include suffix: V / VMAX / VSTAR / ex / EX / GX / TAG TEAM.
+set_code        — Official publisher set code from bottom-left of card (e.g. s6a, sv8a, swsh1). JP sets start with s or sv.
+card_no         — Format NNN/NNN (e.g. 071/069). Card number above total = SR/HR rarity.
+language        — Infer from script: katakana/kanji=Japanese, hangul=Korean, latin=English/German/French. Return one of: Japanese, English, Korean, Chinese, German, French.
+ebay_title      — Max 80 chars. Order: [PSA GRADE] CardName Rarity CardNo Language SetName SetCode GradeLabel. If graded, open with [PSA N] or [BGS N]. Abbreviate: FA=Full Art, SA=Special Art, GEM MINT for PSA10, MINT+ for PSA9. Must be ≤80 chars — trim SetName if needed.
+condition_type  — "Graded" if PSA/BGS/CGC slab visible, else "Ungraded".
+professional_grader — Full name: PSA→"Professional Sports Authenticator (PSA)", BGS→"Beckett Grading Services (BGS)", CGC→"Certified Guaranty Company (CGC)". Empty string if ungraded.
+grade           — Numeric only (e.g. "10", "9.5"). Empty string if ungraded.
+certification_number — Numeric cert ID from slab label. Empty string if ungraded.
+is_game         — Always "Pokémon TCG".
+is_card_type    — "Pokémon", "Trainer", or "Energy".
+is_set          — eBay display name format "SetCode: Full Set Name" (e.g. "s6a: Eevee Heroes", "sv8a: Terastal Fest Ex").
+is_card_name    — Same as card_name.
+is_rarity       — Full eBay dropdown label: SR→"Super Rare (SR)", HR→"Hyper Rare (HR)", RR→"Double Rare (RR)", SAR→"Special Art Rare (SAR)", AR→"Art Rare (AR)", SSR→"Special Super Rare (SSR)", R→"Rare (R)", U→"Uncommon (U)", C→"Common (C)".
+is_year         — 4-digit publication year (e.g. "2021"). Derive from set if not on card.
+description     — Headline line first (same as ebay_title but replace GEM MINT with em-dash "–"), blank line, then these exact bullet lines:
+  "You are purchasing the exact card shown in the photos."
+  "• Card: {card_name} | Set: {full_set_name} ({set_code}) | Card #: {card_no}"
+  "• Language: {language} | Rarity: {rarity_short}"
+  "• Grade: {grader_short} {grade} {grade_label} | Cert #: {cert}" (omit if ungraded)
+  "  Verify at: psacard.com/cert/{cert}" (omit if ungraded)
+  "Ships tracked from Germany. Combined shipping available."
+item_price      — Estimated fair market value, numeric string, 2 decimals (e.g. "120.00"). Base on PSA population, recent eBay sold listings knowledge.
+currency        — "EUR" (default).
+
+Return this exact JSON structure:
+{
+  "card_name": "",
+  "set_code": "",
+  "card_no": "",
+  "language": "",
+  "ebay_title": "",
+  "condition_type": "",
+  "professional_grader": "",
+  "grade": "",
+  "certification_number": "",
+  "is_game": "",
+  "is_card_type": "",
+  "is_set": "",
+  "is_card_name": "",
+  "is_rarity": "",
+  "is_year": "",
+  "description": "",
+  "item_price": "",
+  "currency": ""
+}`;
+
+// ── Copy full row (tab-separated, A→R order) ─────────────────────
+function copyFullRow() {
+  const fields = [
+    'fCardName',   // A
+    'fSetCode',    // B
+    'fCardNo',     // C
+    'fLanguage',   // D
+    'fTitle',      // E
+    'fCondType',   // F
+    'fGrader',     // G
+    'fGrade',      // H
+    'fCert',       // I
+    'fGame',       // J
+    'fCardType',   // K
+    'fISSet',      // L
+    'fISName',     // M
+    'fRarity',     // N
+    'fYear',       // O
+    'fDesc',       // P
+    'fPrice',      // Q
+    'fCurrency',   // R
+  ];
+
+  const values = fields.map(id => {
+    const el = document.getElementById(id);
+    let v = el ? el.textContent.trim() : '';
+    if (v === '—') v = '';
+    // Wrap fields containing newlines in double-quotes (Excel TSV spec)
+    // so they paste into a single cell correctly
+    if (v.includes('\n') || v.includes('\t')) {
+      v = '"' + v.replace(/"/g, '""') + '"';
+    }
+    return v;
+  });
+
+  const tsv = values.join('\t');
+
+  navigator.clipboard.writeText(tsv).then(() => {
+    const btn   = document.getElementById('btnCopyRow');
+    const label = document.getElementById('copyRowLabel');
+    btn.classList.add('success');
+    label.textContent = '✓  Copied — go paste into Excel';
+    setTimeout(() => {
+      btn.classList.remove('success');
+      label.innerHTML = '⎘ &nbsp; Copy full row for Excel';
+    }, 3000);
+  }).catch(err => {
+    showError('Clipboard error: ' + err.message);
+  });
+}
+</script>
+</body>
+</html>
