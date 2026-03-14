@@ -817,8 +817,8 @@ card_name       — Official English card name. Include suffix: V / VMAX / VSTAR
 set_code        — Official publisher set code, always lowercase (e.g. s6a, sv8a, swsh1). Extract from card bottom-left.
 card_no         — Format NNN/NNN (e.g. 071/069).
 language        — Infer from script: katakana/kanji=Japanese, hangul=Korean, latin=English/German/French. Return one of: Japanese, English, Korean, Chinese, German, French.
-ebay_title      — Max 80 chars. Exact order: [PSA N] CardName SetCode(lowercase) CardNo Language SetFullName Graded Pokemon PTCG
-                  Rules: SetCode lowercase, SetFullName = full name no abbreviation (e.g. "Terastal Festival" not "Terastal Fest Ex"), NO rarity, always end with "Graded Pokemon PTCG". Trim SetFullName if needed to stay ≤80 chars.
+ebay_title      — Max 80 chars. The square brackets [ ] around PSA N are REQUIRED — always write [PSA N] not PSA N. Exact order: [PSA N] CardName SetCode(lowercase) CardNo Language SetFullName Graded Pokemon PTCG
+                  Rules: SetCode lowercase, SetFullName = full name no abbreviation (e.g. "Terastal Festival" not "Terastal Fest Ex"), NO rarity, always end with "Graded Pokemon PTCG". Example output: [PSA 10] Leafeon ex sv8a 200/187 Japanese Terastal Festival Graded Pokemon PTCG
 condition_type  — "Graded" if PSA/BGS/CGC slab visible, else "Ungraded".
 professional_grader — PSA→"Professional Sports Authenticator (PSA)", BGS→"Beckett Grading Services (BGS)", CGC→"Certified Guaranty Company (CGC)". Empty string if ungraded.
 grade           — Numeric only (e.g. "10", "9.5"). Empty string if ungraded.
@@ -869,4 +869,188 @@ Return this exact JSON structure:
   "item_price": "",
   "currency": ""
 }`;
+
+// ── Generate ──────────────────────────────────────────────────────────
+async function generate() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const btn = document.getElementById('btnGen');
+  btn.classList.add('busy');
+  btn.disabled = true;
+  hideError();
+  document.getElementById('resultWrap').classList.remove('show');
+
+  try {
+    const oaiMessages = [{ role: 'system', content: PROMPT }];
+    const userParts = [];
+    userParts.push({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64Front}`, detail: 'high' }});
+    userParts.push({ type: 'text', text: 'This is the FRONT of the Pokémon card.' });
+    if (b64Back) {
+      userParts.push({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64Back}`, detail: 'high' }});
+      userParts.push({ type: 'text', text: 'This is the BACK of the Pokémon card.' });
+    }
+    oaiMessages.push({ role: 'user', content: userParts });
+
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        max_tokens: 1500,
+        messages: oaiMessages,
+        response_format: { type: 'json_object' }
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data  = await res.json();
+    const raw   = data.choices[0].message.content || '';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const d     = JSON.parse(clean);
+    renderResult(d);
+
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    btn.classList.remove('busy');
+    checkReady();
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function renderResult(d) {
+  document.getElementById('rName').textContent  = d.card_name || '—';
+  document.getElementById('rBadge').textContent =
+    d.grade ? `PSA ${d.grade}` : (d.is_rarity || '—');
+
+  set('fCertIndex',  d.certification_number);
+  set('fCardName',   d.card_name);
+  set('fSetCode',    d.set_code);
+  set('fCardNo',     d.card_no);
+  set('fLanguage',   d.language);
+  set('fTitle',      d.ebay_title);
+  set('fCondType',   d.condition_type);
+  set('fGrader',     d.professional_grader);
+  set('fGrade',      d.grade);
+  set('fCert',       d.certification_number);
+  set('fGame',       d.is_game);
+  set('fCardType',   d.is_card_type);
+  set('fISSet',      d.is_set);
+  set('fISName',     d.is_card_name);
+  set('fRarity',     d.is_rarity);
+  set('fYear',       d.is_year);
+  set('fDesc',       d.description);
+  set('fPrice',      d.item_price);
+  set('fCurrency',   d.currency);
+
+  // char counter
+  const t  = d.ebay_title || '';
+  const cc = document.getElementById('charCount');
+  cc.textContent = `${t.length} / 80`;
+  cc.className   = 'char-count' + (t.length > 80 ? ' over' : '');
+
+  document.getElementById('resultWrap').classList.add('show');
+  document.getElementById('resultWrap').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function set(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val || '—';
+}
+
+// ── Copy single field ─────────────────────────────────────────────────
+function cp(fieldId, btn) {
+  const text = document.getElementById(fieldId).textContent;
+  if (!text || text === '—') return;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'copy';
+      btn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+// ── Copy full row (tab-separated, A→S order) ──────────────────────────
+function copyFullRow() {
+  const fields = [
+    'fCertIndex',  // A — Certification Number (index)
+    'fCardName',   // B — Card Name
+    'fSetCode',    // C — Set Code
+    'fCardNo',     // D — Card No.
+    'fLanguage',   // E — Language
+    'fTitle',      // F — eBay Title
+    'fCondType',   // G — Condition Type
+    'fGrader',     // H — Professional Grader
+    'fGrade',      // I — Grade
+    'fCert',       // J — Certification Number (eBay Condition)
+    'fGame',       // K — IS: Game
+    'fCardType',   // L — IS: Card Type
+    'fISSet',      // M — IS: Set
+    'fISName',     // N — IS: Card Name
+    'fRarity',     // O — IS: Rarity
+    'fYear',       // P — IS: Year
+    'fDesc',       // Q — Description
+    'fPrice',      // R — Item Price
+    'fCurrency',   // S — Currency
+  ];
+
+  const values = fields.map(id => {
+    const el = document.getElementById(id);
+    let v = el ? el.textContent.trim() : '';
+    if (v === '—') v = '';
+    if (v.includes('\n') || v.includes('\t')) {
+      v = '"' + v.replace(/"/g, '""') + '"';
+    }
+    return v;
+  });
+
+  const tsv = values.join('\t');
+
+  navigator.clipboard.writeText(tsv).then(() => {
+    const btn   = document.getElementById('btnCopyRow');
+    const label = document.getElementById('copyRowLabel');
+    btn.classList.add('success');
+    label.textContent = '✓  Copied — go paste into Excel';
+    setTimeout(() => {
+      btn.classList.remove('success');
+      label.innerHTML = '⎘ &nbsp; Copy Full Row into Excel';
+    }, 3000);
+  }).catch(err => {
+    showError('Clipboard error: ' + err.message);
+  });
+}
+
+// ── Reset ─────────────────────────────────────────────────────────────
+function reset() {
+  b64Front = b64Back = null;
+  ['zFront','zBack'].forEach(id => {
+    document.getElementById(id).classList.remove('filled','drag');
+  });
+  ['prevFront','prevBack'].forEach(id => {
+    const el = document.getElementById(id);
+    el.src = ''; el.classList.remove('show');
+  });
+  document.getElementById('resultWrap').classList.remove('show');
+  document.getElementById('btnGen').disabled = true;
+  hideError();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function showError(msg) {
+  const el = document.getElementById('errBox');
+  el.textContent = 'Error: ' + msg;
+  el.classList.add('show');
+}
+function hideError() {
+  document.getElementById('errBox').classList.remove('show');
+}
+
 </script>
