@@ -472,27 +472,32 @@ header {
 
     <div class="result-body">
 
-      <!-- CARD DETAILS -->
+      <!-- CARD INFO + CARD DETAILS -->
       <div class="field-group">
-        <div class="group-title">Card Details</div>
+        <div class="group-title">Card Info &amp; Details</div>
         <div class="field-grid">
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">A</span> Card Name</div>
+            <div class="field-key"><span class="col-tag">A</span> Certification Number</div>
+            <div class="field-val mono highlight" id="fCertIndex">—</div>
+            <button class="copy-btn" onclick="cp('fCertIndex',this)">copy</button>
+          </div>
+          <div class="field-item">
+            <div class="field-key"><span class="col-tag">B</span> Card Name</div>
             <div class="field-val" id="fCardName">—</div>
             <button class="copy-btn" onclick="cp('fCardName',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">B</span> Set Code</div>
+            <div class="field-key"><span class="col-tag">C</span> Set Code</div>
             <div class="field-val mono" id="fSetCode">—</div>
             <button class="copy-btn" onclick="cp('fSetCode',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">C</span> Card No.</div>
+            <div class="field-key"><span class="col-tag">D</span> Card No.</div>
             <div class="field-val mono" id="fCardNo">—</div>
             <button class="copy-btn" onclick="cp('fCardNo',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">D</span> Language</div>
+            <div class="field-key"><span class="col-tag">E</span> Language</div>
             <div class="field-val" id="fLanguage">—</div>
             <button class="copy-btn" onclick="cp('fLanguage',this)">copy</button>
           </div>
@@ -504,7 +509,7 @@ header {
         <div class="group-title">Title</div>
         <div class="field-item full">
           <div class="char-row">
-            <div class="field-key"><span class="col-tag">E</span> eBay Title</div>
+            <div class="field-key"><span class="col-tag">F</span> eBay Title</div>
             <span class="char-count" id="charCount">0 / 80</span>
           </div>
           <div class="field-val mono highlight" id="fTitle">—</div>
@@ -517,22 +522,22 @@ header {
         <div class="group-title">Condition</div>
         <div class="field-grid">
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">F</span> Condition Type</div>
+            <div class="field-key"><span class="col-tag">G</span> Condition Type</div>
             <div class="field-val" id="fCondType">—</div>
             <button class="copy-btn" onclick="cp('fCondType',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">G</span> Professional Grader</div>
+            <div class="field-key"><span class="col-tag">H</span> Professional Grader</div>
             <div class="field-val" id="fGrader">—</div>
             <button class="copy-btn" onclick="cp('fGrader',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">H</span> Grade</div>
+            <div class="field-key"><span class="col-tag">I</span> Grade</div>
             <div class="field-val mono highlight" id="fGrade">—</div>
             <button class="copy-btn" onclick="cp('fGrade',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">I</span> Certification Number</div>
+            <div class="field-key"><span class="col-tag">J</span> Certification Number</div>
             <div class="field-val mono" id="fCert">—</div>
             <button class="copy-btn" onclick="cp('fCert',this)">copy</button>
           </div>
@@ -544,32 +549,32 @@ header {
         <div class="group-title">Item Specifics</div>
         <div class="field-grid">
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">J</span> IS: Game</div>
+            <div class="field-key"><span class="col-tag">K</span> IS: Game</div>
             <div class="field-val" id="fGame">—</div>
             <button class="copy-btn" onclick="cp('fGame',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">K</span> IS: Card Type</div>
+            <div class="field-key"><span class="col-tag">L</span> IS: Card Type</div>
             <div class="field-val" id="fCardType">—</div>
             <button class="copy-btn" onclick="cp('fCardType',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">L</span> IS: Set</div>
+            <div class="field-key"><span class="col-tag">M</span> IS: Set</div>
             <div class="field-val" id="fISSet">—</div>
             <button class="copy-btn" onclick="cp('fISSet',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">M</span> IS: Card Name</div>
+            <div class="field-key"><span class="col-tag">N</span> IS: Card Name</div>
             <div class="field-val" id="fISName">—</div>
             <button class="copy-btn" onclick="cp('fISName',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">N</span> IS: Rarity</div>
+            <div class="field-key"><span class="col-tag">O</span> IS: Rarity</div>
             <div class="field-val" id="fRarity">—</div>
             <button class="copy-btn" onclick="cp('fRarity',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">O</span> IS: Year Manufactured</div>
+            <div class="field-key"><span class="col-tag">P</span> IS: Year Manufactured</div>
             <div class="field-val mono" id="fYear">—</div>
             <button class="copy-btn" onclick="cp('fYear',this)">copy</button>
           </div>
@@ -580,7 +585,7 @@ header {
       <div class="field-group">
         <div class="group-title">Description</div>
         <div class="field-item full">
-          <div class="field-key"><span class="col-tag">P</span> Description (Headline + Body)</div>
+          <div class="field-key"><span class="col-tag">Q</span> Description (Headline + Body)</div>
           <div class="field-val" id="fDesc">—</div>
           <button class="copy-btn" onclick="cp('fDesc',this)">copy</button>
         </div>
@@ -591,12 +596,12 @@ header {
         <div class="group-title">Pricing</div>
         <div class="field-grid">
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">Q</span> Item Price (amount)</div>
+            <div class="field-key"><span class="col-tag">R</span> Item Price (amount)</div>
             <div class="field-val mono highlight" id="fPrice">—</div>
             <button class="copy-btn" onclick="cp('fPrice',this)">copy</button>
           </div>
           <div class="field-item">
-            <div class="field-key"><span class="col-tag">R</span> Currency</div>
+            <div class="field-key"><span class="col-tag">S</span> Currency</div>
             <div class="field-val mono" id="fCurrency">—</div>
             <button class="copy-btn" onclick="cp('fCurrency',this)">copy</button>
           </div>
@@ -725,26 +730,27 @@ async function generate() {
 function renderResult(d) {
   document.getElementById('rName').textContent  = d.card_name || '—';
   document.getElementById('rBadge').textContent =
-    d.grader && d.grade ? `${d.grader} ${d.grade}` : (d.rarity || '—');
+    d.grade ? `PSA ${d.grade}` : (d.is_rarity || '—');
 
-  set('fCardName', d.card_name);
-  set('fSetCode',  d.set_code);
-  set('fCardNo',   d.card_no);
-  set('fLanguage', d.language);
-  set('fTitle',    d.ebay_title);
-  set('fCondType', d.condition_type);
-  set('fGrader',   d.professional_grader);
-  set('fGrade',    d.grade);
-  set('fCert',     d.certification_number);
-  set('fGame',     d.is_game);
-  set('fCardType', d.is_card_type);
-  set('fISSet',    d.is_set);
-  set('fISName',   d.is_card_name);
-  set('fRarity',   d.is_rarity);
-  set('fYear',     d.is_year);
-  set('fDesc',     d.description);
-  set('fPrice',    d.item_price);
-  set('fCurrency', d.currency);
+  set('fCertIndex',  d.certification_number);
+  set('fCardName',   d.card_name);
+  set('fSetCode',    d.set_code);
+  set('fCardNo',     d.card_no);
+  set('fLanguage',   d.language);
+  set('fTitle',      d.ebay_title);
+  set('fCondType',   d.condition_type);
+  set('fGrader',     d.professional_grader);
+  set('fGrade',      d.grade);
+  set('fCert',       d.certification_number);
+  set('fGame',       d.is_game);
+  set('fCardType',   d.is_card_type);
+  set('fISSet',      d.is_set);
+  set('fISName',     d.is_card_name);
+  set('fRarity',     d.is_rarity);
+  set('fYear',       d.is_year);
+  set('fDesc',       d.description);
+  set('fPrice',      d.item_price);
+  set('fCurrency',   d.currency);
 
   // char counter
   const t   = d.ebay_title || '';
@@ -806,33 +812,45 @@ Analyse the card image(s) and return ONLY a valid JSON object — no markdown, n
 
 FIELD RULES (follow exactly):
 
-card_name       — Official English card name printed on card. Include suffix: V / VMAX / VSTAR / ex / EX / GX / TAG TEAM.
-set_code        — Official publisher set code from bottom-left of card (e.g. s6a, sv8a, swsh1). JP sets start with s or sv.
-card_no         — Format NNN/NNN (e.g. 071/069). Card number above total = SR/HR rarity.
-language        — Infer from script: katakana/kanji=Japanese, hangul=Korean, latin=English/German/French. Return one of: Japanese, English, Korean, Chinese, German, French.
-ebay_title      — Max 80 chars. Order: [PSA GRADE] CardName Rarity CardNo Language SetName SetCode GradeLabel. If graded, open with [PSA N] or [BGS N]. Abbreviate: FA=Full Art, SA=Special Art, GEM MINT for PSA10, MINT+ for PSA9. Must be ≤80 chars — trim SetName if needed.
-condition_type  — "Graded" if PSA/BGS/CGC slab visible, else "Ungraded".
-professional_grader — Full name: PSA→"Professional Sports Authenticator (PSA)", BGS→"Beckett Grading Services (BGS)", CGC→"Certified Guaranty Company (CGC)". Empty string if ungraded.
-grade           — Numeric only (e.g. "10", "9.5"). Empty string if ungraded.
 certification_number — Numeric cert ID from slab label. Empty string if ungraded.
+card_name       — Official English card name. Include suffix: V / VMAX / VSTAR / ex / EX / GX / TAG TEAM.
+set_code        — Official publisher set code, always lowercase (e.g. s6a, sv8a, swsh1). Extract from card bottom-left.
+card_no         — Format NNN/NNN (e.g. 071/069).
+language        — Infer from script: katakana/kanji=Japanese, hangul=Korean, latin=English/German/French. Return one of: Japanese, English, Korean, Chinese, German, French.
+ebay_title      — Max 80 chars. Exact order: [PSA N] CardName SetCode(lowercase) CardNo Language SetFullName Graded Pokemon PTCG
+                  Rules: SetCode lowercase, SetFullName = full name no abbreviation (e.g. "Terastal Festival" not "Terastal Fest Ex"), NO rarity, always end with "Graded Pokemon PTCG". Trim SetFullName if needed to stay ≤80 chars.
+condition_type  — "Graded" if PSA/BGS/CGC slab visible, else "Ungraded".
+professional_grader — PSA→"Professional Sports Authenticator (PSA)", BGS→"Beckett Grading Services (BGS)", CGC→"Certified Guaranty Company (CGC)". Empty string if ungraded.
+grade           — Numeric only (e.g. "10", "9.5"). Empty string if ungraded.
 is_game         — Always "Pokémon TCG".
 is_card_type    — "Pokémon", "Trainer", or "Energy".
-is_set          — eBay display name format "SetCode: Full Set Name" (e.g. "s6a: Eevee Heroes", "sv8a: Terastal Fest Ex").
+is_set          — eBay display name: "SetCode: Full Set Name" (e.g. "sv8a: Terastal Festival", "s6a: Eevee Heroes").
 is_card_name    — Same as card_name.
-is_rarity       — Full eBay dropdown label: SR→"Super Rare (SR)", HR→"Hyper Rare (HR)", RR→"Double Rare (RR)", SAR→"Special Art Rare (SAR)", AR→"Art Rare (AR)", SSR→"Special Super Rare (SSR)", R→"Rare (R)", U→"Uncommon (U)", C→"Common (C)".
-is_year         — 4-digit publication year (e.g. "2021"). Derive from set if not on card.
-description     — Headline line first (same as ebay_title but replace GEM MINT with em-dash "–"), blank line, then these exact bullet lines:
-  "You are purchasing the exact card shown in the photos."
-  "• Card: {card_name} | Set: {full_set_name} ({set_code}) | Card #: {card_no}"
-  "• Language: {language} | Rarity: {rarity_short}"
-  "• Grade: {grader_short} {grade} {grade_label} | Cert #: {cert}" (omit if ungraded)
-  "  Verify at: psacard.com/cert/{cert}" (omit if ungraded)
-  "Ships tracked from Germany. Combined shipping available."
-item_price      — Estimated fair market value, numeric string, 2 decimals (e.g. "120.00"). Base on PSA population, recent eBay sold listings knowledge.
+is_rarity       — Full eBay label: SR→"Super Rare (SR)", HR→"Hyper Rare (HR)", RR→"Double Rare (RR)", SAR→"Special Art Rare (SAR)", AR→"Art Rare (AR)", SSR→"Special Super Rare (SSR)", R→"Rare (R)", U→"Uncommon (U)", C→"Common (C)".
+is_year         — 4-digit publication year. Derive from set code if not on card.
+description     — Build in this exact structure:
+  LINE 1 (headline): "[PSA N] CardName SetCode(lowercase) CardNo – Language SetFullName"
+  LINE 2: blank
+  LINE 3: "You are purchasing the exact card shown in the photos."
+  LINE 4: "Card: {card_name}"
+  LINE 5: "Set: {SetFullName} ({set_code})"
+  LINE 6: "Number: {card_no}"
+  LINE 7: "Language: {language}"
+  LINE 8: "Grade: PSA {N} {grade_label}"  (grade_label: 10=Gem Mint, 9=Mint, 8=Near Mint; omit if ungraded)
+  LINE 9: blank
+  LINE 10: ONE flavour sentence: "A beautiful {grade_label} copy of {card_name} from the popular {SetFullName} set. Perfect for collectors and Pokémon TCG investors."
+  LINE 11: blank
+  LINES 12-15 (fixed footer, copy verbatim):
+  "Additional photos can be provided upon request."
+  "Feel free to contact me if you have any questions. Reasonable offers are always welcome."
+  "All cards are stored in a smoke-free and pet-free environment, kept dry and protected from light."
+  "Private sale. No returns, no exchange, and no warranty unless the item is significantly not as described."
+item_price      — Estimated fair market value, numeric string, 2 decimals (e.g. "120.00").
 currency        — "EUR" (default).
 
 Return this exact JSON structure:
 {
+  "certification_number": "",
   "card_name": "",
   "set_code": "",
   "card_no": "",
@@ -841,7 +859,6 @@ Return this exact JSON structure:
   "condition_type": "",
   "professional_grader": "",
   "grade": "",
-  "certification_number": "",
   "is_game": "",
   "is_card_type": "",
   "is_set": "",
@@ -852,57 +869,4 @@ Return this exact JSON structure:
   "item_price": "",
   "currency": ""
 }`;
-
-// ── Copy full row (tab-separated, A→R order) ─────────────────────
-function copyFullRow() {
-  const fields = [
-    'fCardName',   // A
-    'fSetCode',    // B
-    'fCardNo',     // C
-    'fLanguage',   // D
-    'fTitle',      // E
-    'fCondType',   // F
-    'fGrader',     // G
-    'fGrade',      // H
-    'fCert',       // I
-    'fGame',       // J
-    'fCardType',   // K
-    'fISSet',      // L
-    'fISName',     // M
-    'fRarity',     // N
-    'fYear',       // O
-    'fDesc',       // P
-    'fPrice',      // Q
-    'fCurrency',   // R
-  ];
-
-  const values = fields.map(id => {
-    const el = document.getElementById(id);
-    let v = el ? el.textContent.trim() : '';
-    if (v === '—') v = '';
-    // Wrap fields containing newlines in double-quotes (Excel TSV spec)
-    // so they paste into a single cell correctly
-    if (v.includes('\n') || v.includes('\t')) {
-      v = '"' + v.replace(/"/g, '""') + '"';
-    }
-    return v;
-  });
-
-  const tsv = values.join('\t');
-
-  navigator.clipboard.writeText(tsv).then(() => {
-    const btn   = document.getElementById('btnCopyRow');
-    const label = document.getElementById('copyRowLabel');
-    btn.classList.add('success');
-    label.textContent = '✓  Copied — go paste into Excel';
-    setTimeout(() => {
-      btn.classList.remove('success');
-      label.innerHTML = '⎘ &nbsp; Copy full row for Excel';
-    }, 3000);
-  }).catch(err => {
-    showError('Clipboard error: ' + err.message);
-  });
-}
 </script>
-</body>
-</html>
